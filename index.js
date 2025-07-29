@@ -140,6 +140,37 @@ async function run() {
                 });
             }
         });
+
+        // PUT API - Update a plant by ID
+        app.put("/update-plant/:id", async (req, res) => {
+            try {
+                const plantId = req.params.id;
+                if (!ObjectId.isValid(plantId)) {
+                    return res.status(400).send({ success: false, message: "Invalid plant id" });
+                }
+
+                const updateData = req.body;
+                updateData.updatedAt = new Date().toISOString();
+                const filter = { _id: new ObjectId(plantId) };
+                const update = { $set: updateData };
+                const result = await plantsCollection.updateOne(filter, update);
+
+                if (result.matchedCount === 0) {
+                    return res.status(404).send({ success: false, message: "Plant not found" });
+                }
+
+                return res.status(200).send({
+                    success: true,
+                    message: "Plant updated successfully",
+                });
+            } catch (error) {
+                console.error("Error updating plant:", error);
+                return res.status(500).send({
+                    success: false,
+                    message: "Failed to update plant",
+                });
+            }
+        });
     } finally {
         // Ensures that the client will close when you finish/error
     }
