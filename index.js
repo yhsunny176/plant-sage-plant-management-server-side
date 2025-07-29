@@ -171,6 +171,34 @@ async function run() {
                 });
             }
         });
+
+        // DELETE API - Delete a plant by ID
+        app.delete("/delete-plant/:id", async (req, res) => {
+            try {
+                const plantId = req.params.id;
+                if (!ObjectId.isValid(plantId)) {
+                    return res.status(400).send({ success: false, message: "Invalid plant id" });
+                }
+
+                const filter = { _id: new ObjectId(plantId) };
+                const result = await plantsCollection.deleteOne(filter);
+
+                if (result.deletedCount === 0) {
+                    return res.status(404).send({ success: false, message: "Plant not found" });
+                }
+
+                return res.status(200).send({
+                    success: true,
+                    message: "Plant deleted successfully",
+                });
+            } catch (error) {
+                console.error("Error deleting plant:", error);
+                return res.status(500).send({
+                    success: false,
+                    message: "Failed to delete plant",
+                });
+            }
+        });
     } finally {
         // Ensures that the client will close when you finish/error
     }
