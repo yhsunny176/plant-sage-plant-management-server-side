@@ -57,6 +57,36 @@ async function run() {
                 });
             }
         });
+
+        // GET API - Retrieve all plants
+        app.get("/all-plants", async (req, res) => {
+            try {
+                const sortOrder = req.query.sort === "desc" ? -1 : 1;
+
+                const sorting = [
+                    // Sort by nextWateringDate
+                    {
+                        $sort: { nextWateringDate: sortOrder },
+                    },
+                ];
+
+                // Execute aggregation
+                const plants = await plantsCollection.aggregate(sorting).toArray();
+
+                res.status(200).send({
+                    success: true,
+                    data: plants,
+                    message: "Plants retrieved successfully",
+                    count: plants.length,
+                });
+            } catch (error) {
+                console.error("Error retrieving plants:", error);
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to retrieve plants",
+                });
+            }
+        });
     } finally {
         // Ensures that the client will close when you finish/error
     }
