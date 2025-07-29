@@ -58,6 +58,28 @@ async function run() {
             }
         });
 
+        // GET API for fetching single plant
+        app.get("/plant-detail/:id", async (req, res) => {
+            const plantId = req.params.id;
+            if (!ObjectId.isValid(plantId)) {
+                return res.status(400).send({ success: false, message: "Invalid plant id" });
+            }
+            const filter = { _id: new ObjectId(plantId) };
+            try {
+                const singlePlant = await plantsCollection.findOne(filter);
+                if (!singlePlant) {
+                    return res.status(404).send({ success: false, message: "Plant not found" });
+                }
+                res.send(singlePlant);
+            } catch (error) {
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to fetch Plant Data",
+                    error: error.message,
+                });
+            }
+        });
+
         // GET API - Retrieve all plants
         app.get("/all-plants", async (req, res) => {
             try {
