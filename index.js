@@ -70,7 +70,11 @@ async function run() {
                 if (!singlePlant) {
                     return res.status(404).send({ success: false, message: "Plant not found" });
                 }
-                res.send(singlePlant);
+                res.status(200).send({
+                    success: true,
+                    data: singlePlant,
+                    message: "Plant retrieved successfully",
+                });
             } catch (error) {
                 res.status(500).send({
                     success: false,
@@ -106,6 +110,33 @@ async function run() {
                 res.status(500).send({
                     success: false,
                     message: "Failed to retrieve plants",
+                });
+            }
+        });
+
+        // GET API - Retrieve plants by email
+        app.get("/my-plants/:email", async (req, res) => {
+            try {
+                const email = req.params.email;
+                if (!email) {
+                    return res.status(400).send({ success: false, message: "Email parameter is required" });
+                }
+
+                const query = { "addedBy.email": email };
+                const options = { sort: { createdAt: -1 } };
+                const plants = await plantsCollection.find(query, options).toArray();
+
+                return res.status(200).send({
+                    success: true,
+                    data: plants,
+                    message: "Plants retrieved successfully",
+                    count: plants.length,
+                });
+            } catch (error) {
+                console.error("Error fetching plants by email:", error);
+                return res.status(500).send({
+                    success: false,
+                    message: "Failed to fetch plants by email",
                 });
             }
         });
