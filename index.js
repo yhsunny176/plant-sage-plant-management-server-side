@@ -7,7 +7,7 @@ const app = express();
 
 // Middleware
 const corsOptions = {
-    origin: ["http://localhost:5173"],
+    origin: ["http://localhost:5173", "https://plant-sage-59c7f.web.app"],
     credentials: true,
     optionSuccessStatus: 200,
 };
@@ -30,17 +30,45 @@ const client = new MongoClient(uri, {
 async function run() {
     try {
         // await client.connect();
-        const database = client.db("PlantSageDatabase");
-        // Send a ping to confirm a successful connection
-        // await client.db("admin").command({ ping: 1 });
-        // console.log("Pinged your deployment. You successfully connected to MongoDB!");
+        console.log("Connected to MongoDB!");
+        const database = client.db("PlantSageDB");
+        const plantsCollection = database.collection("allPlants");
+
+        // POST API Add Plant
+        app.post("/add-plant", async (req, res) => {
+            try {
+                const plantData = req.body;
+                const plantAdd = {
+                    ...plantData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                };
+                const result = await plantsCollection.insertOne(plantAdd);
+                res.status(201).send({
+                    success: true,
+                    insertedId: result.insertedId,
+                    message: "Plant added successfully",
+                });
+            } catch (error) {
+                console.error("Error adding Plant:", error);
+                res.status(500).send({
+                    success: false,
+                    message: "Failed to add plant",
+                });
+            }
+        });
     } finally {
         // Ensures that the client will close when you finish/error
-        // await client.close();
     }
 }
 run();
 
+// Basic route
 app.get("/", (req, res) => {
     res.send("Plant Sage server is running!");
+});
+
+// Start server
+app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
 });
