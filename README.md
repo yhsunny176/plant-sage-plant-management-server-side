@@ -67,3 +67,7 @@ The Plant Sage server provides a robust backend for the Plant Sage web applicati
 
 5. **Server will be running at:**
    - `http://localhost:5000`
+
+
+6. **Client Side link of the project:**
+   - `https://github.com/yhsunny176/plant-sage-plant-management-client-side.git`
